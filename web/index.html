@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="sample_turnstile">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>sample_turnstile</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- ✅ Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <!-- ✅ Turnstile Bridge (containerId-aware + retry) -->
+  <script>
+    window.turnstileToken = null;
+
+    window.renderTurnstile = function (containerId) {
+      // Retry until Turnstile script is ready AND container exists
+      const tryRender = () => {
+        const el = document.getElementById(containerId);
+        if (!el || !window.turnstile) {
+          setTimeout(tryRender, 200);
+          return;
+        }
+
+        // Clear container (avoid duplicate renders)
+        el.innerHTML = "";
+
+        turnstile.render("#" + containerId, {
+          sitekey: "0x4AAAAAACJcfKD_YA0GG2Nh",
+          callback: function (token) {
+            window.turnstileToken = token;
+            window.dispatchEvent(new CustomEvent("turnstile-success", { detail: token }));
+          },
+        });
+      };
+
+      tryRender();
+    };
+  </script>
+</head>
+
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
